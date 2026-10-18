@@ -1,0 +1,166 @@
+import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+"""Config-driven experiments (v2+). v1 scripts stay untouched for reproducibility.
+
+Usage:
+  python -I exp.py build  CFG [N]      simulate N windows (default 200000) + features
+  python -I exp.py cv     CFG          leave-one-site-out x hull-grouped vessel clips
+  python -I exp.py final  CFG          train final share/score models on all windows
+  python -I exp.py predict CFG OUT.csv inference on Test.csv (fixed per-window transform only)
+
+Every config option is fixed a priori (reasons in CONFIGS comments); Test.csv is read
+only by `predict`."""
+import json, time, hashlib, warnings
+import numpy as np, pandas as pd, lightgbm as lgb
+from common import CACHE, SEED, SAMPLE_CSV, load_test
+from background import BackgroundBank
+from simulate import simulate, VesselBank, PRIOR
+from features import features
+from params import PARAMS, ROUNDS
+warnings.simplefilter("ignore")
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+REGISTRY = pathlib.Path("E:/data/vtuad_zenodo/registry_anonymized.csv")
+N_GROUPS = 5
+
+# Absolute-level features. Recorder calibration is unverified (rules + EDA: up to 20 dB
+# between recorders at one site), so a model that keys on absolute level learns the site
+# mix of our background bank rather than the added passage.
+ABS_FEATS = {"T_med"} | {f"b{b:02d}_med" for b in range(25)}
+
+CONFIGS = {
+    # v1 behaviour re-run through this script (reference point for ablations)
+    "v1ref": dict(edge_only=False, drop_abs=False, drop_bg_label=False, prior={}),
+    # v2a: structural fixes only, v1 prior
+    #  - edge_only: a 15-minute observation window comes from a continuous recording;
+    #    missing minutes only at the window edges (the format Test.csv shows: whole-minute
+    #    blanks, ~never in the middle). Duty-cycled stretches are dropped from the bank.
+    #  - drop_abs: see ABS_FEATS.
+    #  - drop_bg_label: VTUAD clips whose registry label is "background" are not passages.
+    "v2a": dict(edge_only=True, drop_abs=True, drop_bg_label=True, prior={}),
+    # v2b: v2a + "addition is the usual case" prior: fewer zeros, ratio range shifted up
+    #  (share ~0.03..0.83 instead of ~0.003..0.76).
+    "v2b": dict(edge_only=True, drop_abs=True, drop_bg_label=True,
+                prior=dict(p_zero=0.10, log10r_lo=-1.5, log10r_hi=0.7)),
+}
+
+
+def cfg_of(name):
+    return CONFIGS[name]
+
+
+def vessel_bank(cfg):
+    vb = VesselBank("vessel")
+    reg = pd.read_csv(REGISTRY)
+    reg = reg[reg.path.str.startswith("./vessel/")].copy()
+    reg["key"] = "vessel_" + reg.path.str.extract(r"/(\d+)\.wav$")[0]
+    reg = reg.set_index("key")
+    hull = reg.loc[vb.keys, "hull_id"].fillna("NA").astype(str).to_numpy()
+    label = reg.loc[vb.keys, "label"].astype(str).to_numpy()
+    # stable hull -> group (same hull never in two groups)
+    vb.group = np.array([int(hashlib.md5(h.encode()).hexdigest(), 16) % N_GROUPS for h in hull])
+    vb.hull, vb.label = hull, label
+    if cfg["drop_bg_label"]:
+        keep = label != "background"
+        vb.keys = [k for k, m in zip(vb.keys, keep) if m]
+        vb.clips = [c for c, m in zip(vb.clips, keep) if m]
+        vb.group, vb.hull, vb.label = vb.group[keep], hull[keep], label[keep]
+    return vb
+
+
+def build(name, n=200000):
+    cfg = cfg_of(name); t0 = time.time()
+    bg = BackgroundBank(edge_only=cfg["edge_only"]); vb = vessel_bank(cfg)
+    rng = np.random.default_rng(SEED)
+    parts = []
+    for i in range(0, n, 20000):
+        X, y, site, clip, lr = simulate(min(20000, n - i), rng, bg, vb, prior=cfg["prior"])
+        F, names = features(X)
+        parts.append((F, y, site, clip, lr, X))
+    F, y, site, clip, lr, X = (np.concatenate(z) for z in zip(*parts))
+    grp = np.where(clip >= 0, vb.group[np.maximum(clip, 0)], rng.integers(0, N_GROUPS, len(clip)))
+    np.savez_compressed(CACHE / f"exp_{name}.npz", F=F, y=y, site=site, clip=clip, grp=grp,
+                        log10r=lr, X=X.reshape(len(X), -1), names=np.array(names))
+    info = dict(cfg=name, n=n, share_mean=float(y.mean()), share_zero=float((y == 0).mean()),
+                bg_sites=bg.sites, n_clips=len(vb.clips), seconds=round(time.time() - t0))
+    print(json.dumps(info))
+
+
+def load(name):
+    cfg = cfg_of(name)
+    d = np.load(CACHE / f"exp_{name}.npz")
+    names = list(d["names"])
+    cols = [i for i, k in enumerate(names) if not (cfg["drop_abs"] and k in ABS_FEATS)]
+    return d, d["F"][:, cols], [names[i] for i in cols], cols
+
+
+def rmse(a, b):
+    return float(np.sqrt(np.mean((a - b) ** 2)))
+
+
+def cv(name):
+    d, F, names, _ = load(name)
+    y, site, grp = d["y"], d["site"], d["grp"]
+    rows, P, Y, FO = [], [], [], []
+    for fi, s in enumerate(sorted(set(site.tolist()))):
+        g = fi % N_GROUPS
+        tr = (site != s) & (grp != g); va = (site == s) & (grp == g)
+        m = lgb.train(PARAMS, lgb.Dataset(F[tr], y[tr]), ROUNDS)
+        p = np.clip(m.predict(F[va]), 0, 1)
+        rows.append(dict(site=int(s), group=g, n_val=int(va.sum()), rmse=rmse(p, y[va]),
+                         rmse_const=rmse(y[tr].mean(), y[va])))
+        print(rows[-1], flush=True)
+        P.append(p); Y.append(y[va]); FO.append(np.full(va.sum(), fi))
+    P, Y, FO = map(np.concatenate, (P, Y, FO))
+    rng = np.random.default_rng(0); bs = []
+    for _ in range(300):
+        fs = rng.choice(np.unique(FO), len(np.unique(FO)))
+        idx = np.concatenate([rng.choice(np.where(FO == f)[0], (FO == f).sum()) for f in fs])
+        bs.append(rmse(P[idx], Y[idx]))
+    summ = dict(rmse=rmse(P, Y), ci95=[float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))],
+                rmse_const=rmse(Y.mean(), Y))
+    print(json.dumps(summ))
+    (ROOT / "reports" / f"cv_exp_{name}.json").write_text(json.dumps(dict(folds=rows, pooled=summ), indent=1))
+
+
+def final(name):
+    d, F, names, _ = load(name); y = d["y"]
+    mdir = ROOT / "models" / name; mdir.mkdir(parents=True, exist_ok=True)
+    reg = lgb.train(PARAMS, lgb.Dataset(F, y, feature_name=names), ROUNDS)
+    reg.save_model(str(mdir / "share_lgbm.txt"))
+    clf = lgb.train(dict(PARAMS, objective="binary"), lgb.Dataset(F, (y > 0).astype(int), feature_name=names), ROUNDS // 2)
+    clf.save_model(str(mdir / "score_lgbm.txt"))
+    imp = sorted(zip(names, reg.feature_importance("gain")), key=lambda t: -t[1])[:15]
+    print([(a, round(float(b))) for a, b in imp])
+
+
+def predict(name, out):
+    cfg = cfg_of(name)
+    ids, X = load_test()
+    F, names = features(X)
+    cols = [i for i, k in enumerate(names) if not (cfg["drop_abs"] and k in ABS_FEATS)]
+    F = F[:, cols]; names = [names[i] for i in cols]
+    mdir = ROOT / "models" / name
+    reg = lgb.Booster(model_file=str(mdir / "share_lgbm.txt"))
+    clf = lgb.Booster(model_file=str(mdir / "score_lgbm.txt"))
+    assert reg.feature_name() == names
+    write_sub(ids, np.clip(reg.predict(F), 0, 1), np.clip(clf.predict(F), 0, 1), out)
+
+
+def write_sub(ids, share, score, out):
+    sample = pd.read_csv(SAMPLE_CSV, dtype={"ID": str})
+    pred = pd.DataFrame({"ID": ids, "share_added_vessel": share, "score_added_vessel": score}).set_index("ID")
+    sub = sample[["ID"]].join(pred, on="ID")
+    assert sub.columns.tolist() == ["ID", "share_added_vessel", "score_added_vessel"]
+    assert len(sub) == 1500 and sub["ID"].is_unique
+    v = sub[["share_added_vessel", "score_added_vessel"]].to_numpy()
+    assert np.isfinite(v).all() and (v >= 0).all() and (v <= 1).all()
+    sub.to_csv(out, index=False, lineterminator=chr(10))
+    print(f"wrote {out}", sub[["share_added_vessel", "score_added_vessel"]].describe().loc[["mean", "25%", "50%", "75%"]].round(3).to_dict())
+
+
+if __name__ == "__main__":
+    cmd, name = sys.argv[1], sys.argv[2]
+    if cmd == "build": build(name, int(sys.argv[3]) if len(sys.argv) > 3 else 200000)
+    elif cmd == "cv": cv(name)
+    elif cmd == "final": final(name)
+    elif cmd == "predict": predict(name, sys.argv[3])

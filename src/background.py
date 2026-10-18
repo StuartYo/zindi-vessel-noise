@@ -17,7 +17,7 @@ MAX_MISSING = 3
 
 
 class BackgroundBank:
-    def __init__(self, sites=None, max_missing=MAX_MISSING):
+    def __init__(self, sites=None, max_missing=MAX_MISSING, edge_only=False):
         df = pd.read_parquet(CACHE / "sa25.parquet")
         if sites is not None:
             df = df[df.site_id.isin(sites)]
@@ -35,7 +35,11 @@ class BackgroundBank:
             slot = slot[keep]; X = X[keep]
             end = np.searchsorted(slot, slot + N_MIN)
             cnt = end - np.arange(len(slot))
-            starts = np.where(cnt >= N_MIN - max_missing)[0]
+            ok_w = cnt >= N_MIN - max_missing
+            if edge_only:  # observed minutes contiguous: missing only at the window edges
+                last = slot[np.maximum(end - 1, 0)]
+                ok_w &= (last - slot) == (cnt - 1)
+            starts = np.where(ok_w)[0]
             if len(starts):
                 self.groups.append((int(sid), rec, X, slot, starts, end))
         self.sites = sorted({g[0] for g in self.groups})

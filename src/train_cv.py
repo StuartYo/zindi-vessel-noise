@@ -11,10 +11,7 @@ from common import CACHE, SEED
 name = sys.argv[1] if len(sys.argv) > 1 else "sim_train"
 d = np.load(CACHE / f"{name}.npz", allow_pickle=False)
 F, y, site, grp, names = d["F"], d["y"], d["site"], d["grp"], list(d["names"])
-PARAMS = dict(objective="cross_entropy", learning_rate=0.05, num_leaves=63, min_data_in_leaf=100,
-              feature_fraction=0.7, bagging_fraction=0.8, bagging_freq=1, lambda_l2=1.0,
-              seed=SEED, deterministic=True, force_row_wise=True, num_threads=12, verbose=-1)
-ROUNDS = 800
+from params import PARAMS, ROUNDS
 iT = names.index("T_med"); iE = names.index("exc_band_min")
 
 

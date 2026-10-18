@@ -1,0 +1,20 @@
+fresh sim: true mean 0.142 pred mean 0.141 rmse 0.054
+sim zero windows: pred mean 0.007 p90 0.016
+  site 1 zero-window pred mean 0.017
+  site 2 zero-window pred mean 0.009
+  site 3 zero-window pred mean 0.003
+  site 4 zero-window pred mean 0.002
+  site 5 zero-window pred mean 0.009
+  site 6 zero-window pred mean 0.002
+  site 7 zero-window pred mean 0.012
+  site 9 zero-window pred mean 0.005
+  site 10 zero-window pred mean 0.003
+  site 13 zero-window pred mean 0.009
+test pred mean 0.329, pct10/50/90 [0.026 0.286 0.682]
+sim pred pct10/50/90 [0.001 0.027 0.514]
+exc_band_min  sim zero [0.24 0.63 0.99] sim nonzero [0.32 0.73 0.99] test [0.48 0.82 0.97]
+T_range       sim zero [ 1.8   7.29 28.63] sim nonzero [ 2.79 10.06 28.24] test [ 4.82 12.48 21.51]
+b19_std       sim zero [0.18 0.66 3.6 ] sim nonzero [ 0.64  4.66 11.63] test [ 2.01  7.03 12.91]
+slope_T_corr  sim zero [-0.99 -0.9  -0.23] sim nonzero [-0.94 -0.29  0.79] test [-0.77  0.25  0.86]
+T_med         sim zero [ 80.18  94.58 113.26] sim nonzero [ 80.09  95.53 114.74] test [ 80.86 100.75 113.99]
+test pred mean | first minute missing 0.353 | present 0.312

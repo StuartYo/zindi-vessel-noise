@@ -52,7 +52,8 @@ pat = pd.Series(["".join("x" if v else "." for v in r) for r in bandmiss])
 print("band-missing patterns:", pat.value_counts().head(10).to_dict())
 print("value range", np.nanmin(X), np.nanmax(X))
 L = db_to_lin(X)
-tot = lin_to_db(np.nansum(L, 2))  # window x minute total
+obsm = np.isfinite(X).all(2)
+tot = np.where(obsm, lin_to_db(np.nansum(L, 2)), np.nan)  # window x minute total
 print("test minute total dB percentiles", np.nanpercentile(tot, [1, 10, 50, 90, 99]).round(1))
 rng = np.nanmax(tot, 1) - np.nanmin(tot, 1)
 print("within-window range of minute total (dB) pct", np.nanpercentile(rng, [10, 25, 50, 75, 90, 99]).round(2))

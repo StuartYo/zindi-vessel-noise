@@ -1,10 +1,11 @@
 """Shared constants and paths for the Zindi underwater vessel noise pipeline."""
+import os
 from pathlib import Path
 import numpy as np
 
 DATA_ROOT = Path("E:/data/zindi_noise")
 SA_DIR = DATA_ROOT / "sa" / "acoustics"
-CACHE = DATA_ROOT / "cache"
+CACHE = Path(os.environ.get("ZVN_CACHE", str(DATA_ROOT / "cache")))
 CONTEST = Path("E:/contests/_batch/2026-10-18_zindi-noise")
 TEST_CSV = CONTEST / "data" / "Test.csv"
 SAMPLE_CSV = CONTEST / "data" / "sample_submission.csv"

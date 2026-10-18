@@ -45,8 +45,8 @@ minute fully missing frac per minute: [0.416 0.002 0.    0.    0.    0.    0.   
 isolated missing cells frac 0.0
 band-missing patterns: {'.........................': 1500}
 value range 29.3 152.9
-test minute total dB percentiles [-300.    79.3  100.2  115.6  133.3]
-within-window range of minute total (dB) pct [  5.4   10.15  22.51 411.64 421.15 436.42]
+test minute total dB percentiles [ 71.   80.9 100.6 115.9 133.4]
+within-window range of minute total (dB) pct [ 4.82  7.77 12.48 17.04 21.51 33.03]
 test median band level [90. 88. 86. 85. 84. 84. 84. 85. 84. 84. 84. 82. 82. 80. 77. 75. 75. 75.
  75. 75. 73. 74. 73. 71. 69.]
 test value decimals: frac multiple of 0.1: 1.0

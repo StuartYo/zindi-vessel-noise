@@ -4,5 +4,4 @@ __pycache__/
 *.npy
 *.parquet
 data/
-models/*.txt
 *.csv

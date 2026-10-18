@@ -1,0 +1,177 @@
+{
+ "params": {
+  "objective": "cross_entropy",
+  "learning_rate": 0.05,
+  "num_leaves": 63,
+  "min_data_in_leaf": 100,
+  "feature_fraction": 0.7,
+  "bagging_fraction": 0.8,
+  "bagging_freq": 1,
+  "lambda_l2": 1.0,
+  "seed": 20261018,
+  "deterministic": true,
+  "force_row_wise": true,
+  "num_threads": 12,
+  "verbose": -1
+ },
+ "rounds": 800,
+ "folds": [
+  {
+   "site": 1,
+   "clip_group": 0,
+   "n_train": 144062,
+   "n_val": 3840,
+   "rmse_model": 0.10921696550891181,
+   "rmse_const": 0.21789580813617437,
+   "rmse_zero": 0.2607099456705854,
+   "rmse_energy": 0.21762997242257603,
+   "rmse_excess_raw": 0.6261272975771898,
+   "rmse_excess_cal": 0.20648012079530587
+  },
+  {
+   "site": 2,
+   "clip_group": 1,
+   "n_train": 144073,
+   "n_val": 4047,
+   "rmse_model": 0.06222850527281444,
+   "rmse_const": 0.21641574722797555,
+   "rmse_zero": 0.2596374649601642,
+   "rmse_energy": 0.21673815099568397,
+   "rmse_excess_raw": 0.511811336866743,
+   "rmse_excess_cal": 0.19672946487992318
+  },
+  {
+   "site": 3,
+   "clip_group": 2,
+   "n_train": 144085,
+   "n_val": 3972,
+   "rmse_model": 0.08441145477851103,
+   "rmse_const": 0.21828979939143445,
+   "rmse_zero": 0.263008523283199,
+   "rmse_energy": 0.21757315524668408,
+   "rmse_excess_raw": 0.6658110283751483,
+   "rmse_excess_cal": 0.2094402216315783
+  },
+  {
+   "site": 4,
+   "clip_group": 3,
+   "n_train": 143964,
+   "n_val": 4001,
+   "rmse_model": 0.07422313131314622,
+   "rmse_const": 0.2169178151784395,
+   "rmse_zero": 0.26025443988024843,
+   "rmse_energy": 0.21790294693211779,
+   "rmse_excess_raw": 0.6911859557351742,
+   "rmse_excess_cal": 0.22397756752101275
+  },
+  {
+   "site": 5,
+   "clip_group": 4,
+   "n_train": 143958,
+   "n_val": 4014,
+   "rmse_model": 0.05202539733850221,
+   "rmse_const": 0.21767982077384232,
+   "rmse_zero": 0.26210634121744725,
+   "rmse_energy": 0.21755349424327095,
+   "rmse_excess_raw": 0.4238513735723109,
+   "rmse_excess_cal": 0.19087223322333757
+  },
+  {
+   "site": 6,
+   "clip_group": 0,
+   "n_train": 144123,
+   "n_val": 4043,
+   "rmse_model": 0.1051443077912918,
+   "rmse_const": 0.21241618608095203,
+   "rmse_zero": 0.2537457163237916,
+   "rmse_energy": 0.2119868683136083,
+   "rmse_excess_raw": 0.6393424032643603,
+   "rmse_excess_cal": 0.20007008671221155
+  },
+  {
+   "site": 7,
+   "clip_group": 1,
+   "n_train": 143901,
+   "n_val": 4109,
+   "rmse_model": 0.20538752279779113,
+   "rmse_const": 0.2214373736278715,
+   "rmse_zero": 0.267187016163549,
+   "rmse_energy": 0.22060319480155077,
+   "rmse_excess_raw": 0.7351515528026122,
+   "rmse_excess_cal": 0.22823295579532665
+  },
+  {
+   "site": 9,
+   "clip_group": 2,
+   "n_train": 143887,
+   "n_val": 4005,
+   "rmse_model": 0.08157581047645122,
+   "rmse_const": 0.21459639568663097,
+   "rmse_zero": 0.25744201447911375,
+   "rmse_energy": 0.21452456755208382,
+   "rmse_excess_raw": 0.5097596077048534,
+   "rmse_excess_cal": 0.19969811980169677
+  },
+  {
+   "site": 10,
+   "clip_group": 3,
+   "n_train": 143882,
+   "n_val": 4053,
+   "rmse_model": 0.07198290696216819,
+   "rmse_const": 0.21885708717565858,
+   "rmse_zero": 0.2647552055156251,
+   "rmse_energy": 0.2190867492109927,
+   "rmse_excess_raw": 0.5285758631299294,
+   "rmse_excess_cal": 0.2001849256802956
+  },
+  {
+   "site": 13,
+   "clip_group": 4,
+   "n_train": 144101,
+   "n_val": 3952,
+   "rmse_model": 0.06063781581693439,
+   "rmse_const": 0.20843197880460343,
+   "rmse_zero": 0.24762799154517004,
+   "rmse_energy": 0.2078987826801925,
+   "rmse_excess_raw": 0.561648413422014,
+   "rmse_excess_cal": 0.1943746926670125
+  }
+ ],
+ "pooled": {
+  "model": {
+   "rmse": 0.10031658745328392,
+   "ci95": [
+    0.07170277907518584,
+    0.13440599209696263
+   ]
+  },
+  "const": {
+   "rmse": 0.21633720403325415,
+   "ci95": [
+    0.2133494036476722,
+    0.21895900247831826
+   ]
+  },
+  "energy": {
+   "rmse": 0.21619446146583454,
+   "ci95": [
+    0.212790472284068,
+    0.21870536109321614
+   ]
+  },
+  "excess_raw": {
+   "rmse": 0.596639074528645,
+   "ci95": [
+    0.535040161535354,
+    0.6519143929926741
+   ]
+  },
+  "excess_cal": {
+   "rmse": 0.20538574179293637,
+   "ci95": [
+    0.19833999431486068,
+    0.2126364638696341
+   ]
+  }
+ }
+}

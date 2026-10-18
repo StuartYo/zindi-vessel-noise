@@ -1,0 +1,35 @@
+{
+ "lb": {
+  "mean": 0.17,
+  "sd": 0.236,
+  "p1_hfmod": 0.565,
+  "p2_lfexcess": 0.336,
+  "p3_excess": 0.406
+ },
+ "variants": {
+  "screen20+pz.2": {
+   "mean": 0.164,
+   "sd": 0.223,
+   "p1_hfmod": 0.607,
+   "p2_lfexcess": 0.319,
+   "p3_excess": 0.419,
+   "dist": 0.049
+  },
+  "screen25": {
+   "mean": 0.144,
+   "sd": 0.216,
+   "p1_hfmod": 0.602,
+   "p2_lfexcess": 0.287,
+   "p3_excess": 0.373,
+   "dist": 0.077
+  },
+  "screen20+pz.25": {
+   "mean": 0.155,
+   "sd": 0.22,
+   "p1_hfmod": 0.608,
+   "p2_lfexcess": 0.311,
+   "p3_excess": 0.405,
+   "dist": 0.055
+  }
+ }
+}

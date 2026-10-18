@@ -1,0 +1,75 @@
+{
+ "lb": {
+  "mean": 0.17,
+  "sd": 0.236,
+  "p1_hfmod": 0.565,
+  "p2_lfexcess": 0.336,
+  "p3_excess": 0.406
+ },
+ "variants": {
+  "base(v2a)": {
+   "mean": 0.145,
+   "sd": 0.218,
+   "p1_hfmod": 0.596,
+   "p2_lfexcess": 0.221,
+   "p3_excess": 0.295,
+   "dist": 0.166
+  },
+  "screen20": {
+   "mean": 0.145,
+   "sd": 0.217,
+   "p1_hfmod": 0.612,
+   "p2_lfexcess": 0.311,
+   "p3_excess": 0.406,
+   "dist": 0.061
+  },
+  "screen15": {
+   "mean": 0.145,
+   "sd": 0.216,
+   "p1_hfmod": 0.613,
+   "p2_lfexcess": 0.36,
+   "p3_excess": 0.466,
+   "dist": 0.086
+  },
+  "screen10": {
+   "mean": 0.145,
+   "sd": 0.217,
+   "p1_hfmod": 0.618,
+   "p2_lfexcess": 0.445,
+   "p3_excess": 0.57,
+   "dist": 0.206
+  },
+  "screen15+pz.2": {
+   "mean": 0.167,
+   "sd": 0.225,
+   "p1_hfmod": 0.612,
+   "p2_lfexcess": 0.374,
+   "p3_excess": 0.486,
+   "dist": 0.101
+  },
+  "screen15+hi.7": {
+   "mean": 0.171,
+   "sd": 0.25,
+   "p1_hfmod": 0.641,
+   "p2_lfexcess": 0.429,
+   "p3_excess": 0.536,
+   "dist": 0.177
+  },
+  "screen15+small": {
+   "mean": 0.145,
+   "sd": 0.217,
+   "p1_hfmod": 0.641,
+   "p2_lfexcess": 0.265,
+   "p3_excess": 0.476,
+   "dist": 0.129
+  },
+  "s1451315": {
+   "mean": 0.145,
+   "sd": 0.217,
+   "p1_hfmod": 0.65,
+   "p2_lfexcess": 0.313,
+   "p3_excess": 0.456,
+   "dist": 0.106
+  }
+ }
+}

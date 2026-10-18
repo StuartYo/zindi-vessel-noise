@@ -17,7 +17,7 @@ MAX_MISSING = 3
 
 
 class BackgroundBank:
-    def __init__(self, sites=None, max_missing=MAX_MISSING, edge_only=False):
+    def __init__(self, sites=None, max_missing=MAX_MISSING, edge_only=False, max_range_db=None):
         df = pd.read_parquet(CACHE / "sa25.parquet")
         if sites is not None:
             df = df[df.site_id.isin(sites)]
@@ -39,6 +39,15 @@ class BackgroundBank:
             if edge_only:  # observed minutes contiguous: missing only at the window edges
                 last = slot[np.maximum(end - 1, 0)]
                 ok_w &= (last - slot) == (cnt - 1)
+            if max_range_db is not None:  # screen windows with large natural level jumps
+                T = 10 * np.log10(np.power(10.0, X.astype(np.float64) / 10).sum(1))
+                hi = T.copy(); lo = T.copy(); n = len(T)
+                for o in range(1, N_MIN):
+                    sh = np.r_[T[o:], np.full(o, np.nan)]
+                    inwin = (np.arange(n) + o) < end
+                    sh = np.where(inwin, sh, np.nan)
+                    hi = np.fmax(hi, sh); lo = np.fmin(lo, sh)
+                ok_w &= (hi - lo) <= max_range_db
             starts = np.where(ok_w)[0]
             if len(starts):
                 self.groups.append((int(sid), rec, X, slot, starts, end))

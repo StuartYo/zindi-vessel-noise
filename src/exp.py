@@ -64,6 +64,13 @@ CONFIGS = {
     #  our simulated backgrounds. Data reused from v3b / v2a (no new simulation).
     "v5a": dict(edge_only=True, drop_abs=True, drop_bg_label=True, prior={}, data="v3b", feat="hf"),
     "v5b": dict(edge_only=True, drop_abs=True, drop_bg_label=True, prior={}, data="v2a", feat="hf"),
+    # v6: simulator chosen by fidelity to leaderboard aggregates (src/diag/fidelity*.py,
+    #  reports/fidelity_sweep_*.json): backgrounds screened to a within-window level range
+    #  <= 20 dB (removes recorder restarts / level jumps; Test.csv format windows look
+    #  quality-screened), P(no addition) 0.2. Distance to the 5 LB aggregates 0.166 -> 0.049.
+    "v6a": dict(edge_only=True, drop_abs=True, drop_bg_label=True, max_range_db=20, prior=dict(p_zero=0.2)),
+    "v6b": dict(edge_only=True, drop_abs=True, drop_bg_label=True, max_range_db=20, prior=dict(p_zero=0.2),
+                data="v6a", feat="hf"),
 }
 
 
@@ -106,7 +113,7 @@ def vessel_bank(cfg):
 
 def build(name, n=200000):
     cfg = cfg_of(name); t0 = time.time()
-    bg = BackgroundBank(sites=cfg.get("bg_sites"), edge_only=cfg["edge_only"]); vb = vessel_bank(cfg)
+    bg = BackgroundBank(sites=cfg.get("bg_sites"), edge_only=cfg["edge_only"], max_range_db=cfg.get("max_range_db")); vb = vessel_bank(cfg)
     rng = np.random.default_rng(SEED)
     parts = []
     for i in range(0, n, 20000):

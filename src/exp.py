@@ -41,6 +41,23 @@ CONFIGS = {
     #  (share ~0.03..0.83 instead of ~0.003..0.76).
     "v2b": dict(edge_only=True, drop_abs=True, drop_bg_label=True,
                 prior=dict(p_zero=0.10, log10r_lo=-1.5, log10r_hi=0.7)),
+    # v3a: v2a + small-craft-like passages. The organisers' data notes say references
+    #  include "smaller craft and larger ships"; VTUAD is mostly tugs/cargo (low-frequency).
+    #  Small outboard craft radiate most energy around 1-5 kHz, so half of the passages get
+    #  a +4..+12 dB/decade tilt (pivot 1 kHz). Range fixed a priori, not fitted to Test.csv.
+    "v3a": dict(edge_only=True, drop_abs=True, drop_bg_label=True,
+                prior=dict(p_small=0.5, small_tilt_lo=4.0, small_tilt_hi=12.0)),
+    # v3b: v2a + fast small craft (see simulate._passage_v3b). A small craft passing at
+    #  10-25 kn is audible for ~1-4 minutes; its noise is high-frequency (high-pass
+    #  200-800 Hz, +4..+12 dB/decade). Ranges set a priori from the physics, not fitted.
+    "v3b": dict(edge_only=True, drop_abs=True, drop_bg_label=True,
+                prior=dict(small_mode="short_hf", p_small=0.5, small_tilt_lo=4.0, small_tilt_hi=12.0,
+                           small_min_lo=1.0, small_min_hi=4.0, small_fc_lo=200.0, small_fc_hi=800.0)),
+    # v4a: v2a with backgrounds only from the recorders that show withheld blocks in the
+    #  training release (whole clock hours at sites 1 and 13, whole days at sites 4 and 5).
+    #  The organisers say test backgrounds are excluded from the release; sites 2, 9, 10
+    #  have no such gaps and sites 3, 6, 7 only duty-cycle gaps. Uses training metadata only.
+    "v4a": dict(edge_only=True, drop_abs=True, drop_bg_label=True, prior={}, bg_sites=[1, 4, 5, 13]),
 }
 
 
@@ -69,7 +86,7 @@ def vessel_bank(cfg):
 
 def build(name, n=200000):
     cfg = cfg_of(name); t0 = time.time()
-    bg = BackgroundBank(edge_only=cfg["edge_only"]); vb = vessel_bank(cfg)
+    bg = BackgroundBank(sites=cfg.get("bg_sites"), edge_only=cfg["edge_only"]); vb = vessel_bank(cfg)
     rng = np.random.default_rng(SEED)
     parts = []
     for i in range(0, n, 20000):

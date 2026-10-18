@@ -42,6 +42,8 @@ class VesselBank:
 
 
 def _passage(clip, rng, P):
+    if P.get("small_mode") == "short_hf":
+        return _passage_v3b(clip, rng, P)
     m = len(clip)
     k = np.exp(rng.uniform(np.log(P["stretch_lo"]), np.log(P["stretch_hi"])))
     m2 = max(2, int(round(m * k)))
@@ -49,7 +51,44 @@ def _passage(clip, rng, P):
     lg = np.log10(np.maximum(clip, 1e-30))
     i0 = np.floor(pos).astype(int); i1 = np.minimum(i0 + 1, m - 1); w = (pos - i0)[:, None]
     seg = 10 ** ((1 - w) * lg[i0] + w * lg[i1])                       # (m2,25)
-    tilt = rng.uniform(-1, 1) * P["tilt_db_per_decade"] * (LOGF - 3.0)
+    # optional "small craft" passages (v3+): positive spectral tilt pivoting at 1 kHz.
+    # Only draws an extra random number when enabled, so v1/v2 streams are unchanged.
+    if P.get("p_small", 0) > 0 and rng.random() < P["p_small"]:
+        tdb = rng.uniform(P["small_tilt_lo"], P["small_tilt_hi"])
+    else:
+        tdb = rng.uniform(-1, 1) * P["tilt_db_per_decade"]
+    tilt = tdb * (LOGF - 3.0)
+    rip = rng.uniform(0, P["ripple_db"]) * np.cos(2 * np.pi * rng.uniform(0.5, 2.0) * np.arange(25) / 24 + rng.uniform(0, 2 * np.pi))
+    absb = -rng.uniform(0, P["absorb_db_at_8k"]) * (CENTRES / 8000.0) ** 1.5
+    seg = seg * 10 ** ((tilt + rip + absb) / 10)
+    if rng.random() < P["p_envelope"]:
+        t = np.arange(m2); t0 = rng.uniform(0, m2); wd = rng.uniform(0.2, 1.0) * m2
+        seg = seg * (1.0 / (1.0 + ((t - t0) / wd) ** 2))[:, None]
+    return seg
+
+
+def _passage_v3b(clip, rng, P):
+    """v3b: with prob p_small the passage is a fast small craft: compressed to
+    small_min_lo..small_min_hi minutes, positive tilt (pivot 1 kHz) and a high-pass below
+    fc ~ U(small_fc_lo, small_fc_hi) Hz (outboard/propeller noise sits around 1-5 kHz).
+    Otherwise identical to the v1 passage."""
+    small = rng.random() < P["p_small"]
+    m = len(clip)
+    if small:
+        m2 = max(2, int(round(30 * rng.uniform(P["small_min_lo"], P["small_min_hi"]))))
+    else:
+        k = np.exp(rng.uniform(np.log(P["stretch_lo"]), np.log(P["stretch_hi"])))
+        m2 = max(2, int(round(m * k)))
+    pos = np.linspace(0, m - 1, m2)
+    lg = np.log10(np.maximum(clip, 1e-30))
+    i0 = np.floor(pos).astype(int); i1 = np.minimum(i0 + 1, m - 1); w = (pos - i0)[:, None]
+    seg = 10 ** ((1 - w) * lg[i0] + w * lg[i1])
+    if small:
+        tilt = rng.uniform(P["small_tilt_lo"], P["small_tilt_hi"]) * (LOGF - 3.0)
+        fc = rng.uniform(np.log10(P["small_fc_lo"]), np.log10(P["small_fc_hi"]))
+        tilt = tilt - rng.uniform(10, 30) * np.maximum(fc - LOGF, 0)
+    else:
+        tilt = rng.uniform(-1, 1) * P["tilt_db_per_decade"] * (LOGF - 3.0)
     rip = rng.uniform(0, P["ripple_db"]) * np.cos(2 * np.pi * rng.uniform(0.5, 2.0) * np.arange(25) / 24 + rng.uniform(0, 2 * np.pi))
     absb = -rng.uniform(0, P["absorb_db_at_8k"]) * (CENTRES / 8000.0) ** 1.5
     seg = seg * 10 ** ((tilt + rip + absb) / 10)

@@ -71,6 +71,11 @@ CONFIGS = {
     "v6a": dict(edge_only=True, drop_abs=True, drop_bg_label=True, max_range_db=20, prior=dict(p_zero=0.2)),
     "v6b": dict(edge_only=True, drop_abs=True, drop_bg_label=True, max_range_db=20, prior=dict(p_zero=0.2),
                 data="v6a", feat="hf"),
+    # v7a: v5a with more fast small craft (p_small 0.5 -> 0.8). Only change vs v5a.
+    #  Reason: LB v5b -> v5a (+0.021) shows small craft help; screening hurt (v6b).
+    "v7a": dict(edge_only=True, drop_abs=True, drop_bg_label=True, feat="hf",
+                prior=dict(small_mode="short_hf", p_small=0.8, small_tilt_lo=4.0, small_tilt_hi=12.0,
+                           small_min_lo=1.0, small_min_hi=4.0, small_fc_lo=200.0, small_fc_hi=800.0)),
 }
 
 

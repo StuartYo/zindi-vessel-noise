@@ -76,6 +76,22 @@ CONFIGS = {
     "v7a": dict(edge_only=True, drop_abs=True, drop_bg_label=True, feat="hf",
                 prior=dict(small_mode="short_hf", p_small=0.8, small_tilt_lo=4.0, small_tilt_hi=12.0,
                            small_min_lo=1.0, small_min_hi=4.0, small_fc_lo=200.0, small_fc_hi=800.0)),
+    # v8a: v5a + large-ship closest-point-of-approach envelope (always, width 0.05-0.3 of
+    #  the passage) instead of the generic 50% / 0.2-1.0 envelope. Only change vs v5a.
+    #  Reason: LB probe profile (P3) - test 100 Hz modulation tracks the target better than
+    #  in our simulation (0.42 vs 0.17); large ships passing close give strong low-band
+    #  time modulation. Range set from CPA geometry, not fitted.
+    "v8a": dict(edge_only=True, drop_abs=True, drop_bg_label=True, feat="hf", data="v8a",
+                prior=dict(small_mode="short_hf", p_small=0.5, small_tilt_lo=4.0, small_tilt_hi=12.0,
+                           small_min_lo=1.0, small_min_hi=4.0, small_fc_lo=200.0, small_fc_hi=800.0,
+                           big_env_p=1.0, big_env_wd_lo=0.05, big_env_wd_hi=0.3)),
+    # v8b: v5a + large ships tilted toward low frequencies (-4..-12 dB/decade, pivot 1 kHz)
+    #  instead of +/-4. Only change vs v5a. Same reason as v8a (100 Hz probe); v8a's
+    #  envelope did not move the simulated 100 Hz profile (0.17 -> 0.18).
+    "v8b": dict(edge_only=True, drop_abs=True, drop_bg_label=True, feat="hf", data="v8b",
+                prior=dict(small_mode="short_hf", p_small=0.5, small_tilt_lo=4.0, small_tilt_hi=12.0,
+                           small_min_lo=1.0, small_min_hi=4.0, small_fc_lo=200.0, small_fc_hi=800.0,
+                           big_tilt_lo=-12.0, big_tilt_hi=-4.0)),
 }
 
 

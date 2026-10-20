@@ -87,12 +87,23 @@ def _passage_v3b(clip, rng, P):
         tilt = rng.uniform(P["small_tilt_lo"], P["small_tilt_hi"]) * (LOGF - 3.0)
         fc = rng.uniform(np.log10(P["small_fc_lo"]), np.log10(P["small_fc_hi"]))
         tilt = tilt - rng.uniform(10, 30) * np.maximum(fc - LOGF, 0)
+    elif P.get("big_tilt_lo") is not None:
+        # v8b: large ships with low-frequency emphasis (propulsion/blade-rate noise dominates
+        # close large-ship spectra): tilt big_tilt_lo..big_tilt_hi dB/decade, pivot 1 kHz
+        tilt = rng.uniform(P["big_tilt_lo"], P["big_tilt_hi"]) * (LOGF - 3.0)
     else:
         tilt = rng.uniform(-1, 1) * P["tilt_db_per_decade"] * (LOGF - 3.0)
     rip = rng.uniform(0, P["ripple_db"]) * np.cos(2 * np.pi * rng.uniform(0.5, 2.0) * np.arange(25) / 24 + rng.uniform(0, 2 * np.pi))
     absb = -rng.uniform(0, P["absorb_db_at_8k"]) * (CENTRES / 8000.0) ** 1.5
     seg = seg * 10 ** ((tilt + rip + absb) / 10)
-    if rng.random() < P["p_envelope"]:
+    if not small and P.get("big_env_p") is not None:
+        # v8: large ships pass the hydrophone (closest point of approach): an envelope with
+        # probability big_env_p and width big_env_wd_lo..hi of the passage length
+        if rng.random() < P["big_env_p"]:
+            t = np.arange(m2); t0 = rng.uniform(0.2, 0.8) * m2
+            wd = rng.uniform(P["big_env_wd_lo"], P["big_env_wd_hi"]) * m2
+            seg = seg * (1.0 / (1.0 + ((t - t0) / wd) ** 2))[:, None]
+    elif rng.random() < P["p_envelope"]:
         t = np.arange(m2); t0 = rng.uniform(0, m2); wd = rng.uniform(0.2, 1.0) * m2
         seg = seg * (1.0 / (1.0 + ((t - t0) / wd) ** 2))[:, None]
     return seg

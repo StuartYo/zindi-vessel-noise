@@ -5,3 +5,4 @@ __pycache__/
 *.parquet
 data/
 *.csv
+reports/private_*

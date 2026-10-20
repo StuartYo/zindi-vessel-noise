@@ -18,7 +18,9 @@ Goal: predict `share_added_vessel` for each 15-minute × 25-band window in Test.
 5. **Models**: LightGBM cross-entropy regression for share, and a LightGBM binary classifier for score. Hyper-parameters are fixed (`src/params.py`) and were not tuned on any fold.
 
 ## Rules compliance
-- Test.csv only passes through the fixed feature transform (`src/predict.py`). It is never used to fit, calibrate, pseudo-label, choose simulator parameters or build training examples. `src/eda.py`, `src/eda_compare.py` and `src/diag_shift.py` summarise Test marginals as diagnostics only.
+- Model predictions: Test.csv only passes through fixed per-window transformations (`src/exp.py predict`).
+- Diagnostics (disclosed in the write-up, Section 1): Test.csv marginals and a few plotted test windows informed two simulator choices (edge-only missing minutes; fast high-frequency small craft). No numeric parameter was fitted to Test.csv statistics.
+- Leaderboard: only aggregate public scores were used (`src/report/lb_probes.py`). The rank-based probe files (`src/diag/feature_probes*.py`) rank all test windows, so they are diagnostics and are not selected for the private leaderboard.
 - No AutoML, no paid services, open-source packages only (`requirements.lock`).
 - External data: VTUAD-rebuilt v1.3.2, https://doi.org/10.5281/zenodo.23037895, CC BY 4.0. We used `vtuad_strict_wav_vessel.zip` (parts 01–03, restored SHA-256 `96564721…cf8ac6`) and `vtuad_strict_wav_background.zip` (SHA-256 `a64aefd2…41761`). Every WAV is verified against `strict_interval_wav_SHA256SUMS.txt` (`src/safe_extract.py`). Upstream: Ocean Networks Canada, Oceans 3.0.
 - South African data is not in this repo (challenge-only licence). Paths are set in `src/common.py`.

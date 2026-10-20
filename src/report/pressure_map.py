@@ -21,24 +21,18 @@ name = sys.argv[1] if len(sys.argv) > 1 else "v5a"
 M = pd.read_parquet(CACHE / f"sa_windows_{name}.parquet")
 M["t0"] = pd.to_datetime(M["t0"]); M["hour"] = M.t0.dt.hour; M["month"] = M.t0.dt.month
 M["day"] = M.t0.dt.floor("D"); M["active"] = (M.pred_share > 0.05).astype(float)
-# Restart windows: start within 15 min after a recording gap of >= 60 min on the same
-# recorder (recorder/file restart transients; Section 6 failure case). Rule fixed a priori,
-# applied to every site; the map is reported with them excluded.
-raw = pd.read_parquet(CACHE / "sa25.parquet", columns=["recorder", "t"])
-restart = {}
-for rec, g in raw.groupby("recorder"):
-    t = g.t.sort_values()
-    restart[rec] = t[t.diff() >= pd.Timedelta(minutes=60)].to_numpy()
-def _is_restart(r):
-    st = restart.get(r.recorder)
-    if st is None or not len(st):
-        return False
-    j = np.searchsorted(st, np.datetime64(r.t0), side="right") - 1
-    return j >= 0 and (np.datetime64(r.t0) - st[j]) < np.timedelta64(15, "m")
-M["restart"] = [_is_restart(r) for r in M[["recorder", "t0"]].itertuples(index=False)]
+from report.restart import restart_flags
+M["restart"] = restart_flags(M)
 print("restart windows", int(M.restart.sum()), "active rate restart / other",
       round(M.active[M.restart].mean(), 3), round(M.active[~M.restart].mean(), 3))
 ALL = M; M = M[~M.restart].copy()
+# 06:00 file-boundary check at Bird Island / St Croix Island (sites 4, 5), all windows
+g45 = ALL[ALL.site.isin([4, 5])].copy(); g45["q"] = (g45.t0.dt.hour * 60 + g45.t0.dt.minute) // 15
+qa = g45.groupby("q").active.mean(); qn = g45.groupby("q").size()
+check0600 = dict(n_0600_0614=int(qn.loc[24]), active_0600_0614=float(qa.loc[24]),
+                 n_0600_by_site={int(k): int(v) for k, v in g45[g45.q == 24].site.value_counts().items()},
+                 other_quarter_hours_active=dict(median=float(qa.drop(24).median()), min=float(qa.drop(24).min()), max=float(qa.drop(24).max())))
+print("06:00 check", check0600)
 rng = np.random.default_rng(0)
 NAMES = {1: "Richards Bay", 2: "Durban", 3: "Cape Recife", 4: "Bird Island", 5: "St Croix Island",
          6: "Riy Banks", 7: "St Francis", 9: "Fish Hoek", 10: "Sea Point", 13: "Saldanha Bay"}
@@ -55,7 +49,8 @@ def day_boot(df, col, stat=np.median, B=300):
 
 
 out = {"cfg": name, "n_windows": int(len(ALL)), "n_restart_excluded": int(ALL.restart.sum()),
-       "active_rate_restart": float(ALL.active[ALL.restart].mean()), "active_rate_other": float(M.active.mean()), "sites": {}}
+       "active_rate_restart": float(ALL.active[ALL.restart].mean()), "active_rate_other": float(M.active.mean()),
+       "check_0600_sites_4_5": check0600, "sites": {}}
 for s, g in M.groupby("site"):
     e, lo, hi = day_boot(g, "pred_share")
     a, alo, ahi = day_boot(g, "active", np.mean)

@@ -20,30 +20,39 @@ warnings.simplefilter("ignore")
 name = sys.argv[1] if len(sys.argv) > 1 else "v5a"
 cfg = cfg_of(name)
 M = pd.read_parquet(CACHE / f"sa_windows_{name}.parquet"); X = np.load(CACHE / "sa_windows_X.npy")
+from report.restart import restart_flags
+keep = ~restart_flags(M)                      # restart windows excluded (Section 8 rule)
+M = M[keep].reset_index(drop=True); X = X[keep]
 d = np.load(CACHE / f"exp_{cfg.get('data', name)}.npz"); Xs = d["X"].reshape(-1, 15, 25)[:60000]; ys = d["y"][:60000]
 
 
-def event_spectrum(X):
-    L = np.power(10.0, X / 10); T = np.nansum(L, 2); T[~np.isfinite(X).all(2)] = -1
+def event_spectrum(X, bands=slice(0, 25)):
+    """Per-band excess over the window band median at the loudest minute, where
+    'loudest' is judged on the given bands (all bands by default)."""
+    L = np.power(10.0, X / 10); T = np.nansum(L[:, :, bands], 2); T[~np.isfinite(X).all(2)] = -1
     pk = T.argmax(1)
     return X[np.arange(len(X)), pk] - np.nanmedian(X, 1)
 
 
 ES, ESs = event_spectrum(X), event_spectrum(Xs)
+ESh, EShs = event_spectrum(X, slice(11, 25)), event_spectrum(Xs, slice(11, 25))
 STD, STDs = np.nanstd(X, 1), np.nanstd(Xs, 1)
 q = pd.qcut(M.pred_share.rank(method="first"), 5, labels=False).to_numpy()
 sbins = np.digitize(ys, [1e-9, 0.02, 0.1, 0.3])
-res = {"real_by_pred_quintile": {}, "sim_by_true_share": {}}
+res = {"n_real_windows": int(len(M)), "restart_excluded": True, "real_by_pred_quintile": {}, "sim_by_true_share": {}}
 fig, ax = plt.subplots(1, 2, figsize=(13, 4.5), sharey=True)
 for k in range(5):
     m = q == k
-    res["real_by_pred_quintile"][k] = dict(pred_range=[float(M.pred_share[m].min()), float(M.pred_share[m].max())],
-                                           event_spectrum=np.nanmean(ES[m], 0).round(2).tolist(), band_std=np.nanmean(STD[m], 0).round(2).tolist())
+    res["real_by_pred_quintile"][k] = dict(pred_range=[float(M.pred_share[m].min()), float(M.pred_share[m].max())], n=int(m.sum()),
+                                           event_spectrum=np.nanmean(ES[m], 0).round(2).tolist(),
+                                           event_spectrum_hfpeak=np.nanmean(ESh[m], 0).round(2).tolist(),
+                                           band_std=np.nanmean(STD[m], 0).round(2).tolist())
     ax[0].plot(np.nanmean(ES[m], 0), label=f"Q{k+1}: pred {M.pred_share[m].min():.3f}-{M.pred_share[m].max():.3f}")
 labs = ["0", "0-0.02", "0.02-0.1", "0.1-0.3", ">0.3"]
 for k in range(5):
     m = sbins == k
     res["sim_by_true_share"][labs[k]] = dict(n=int(m.sum()), event_spectrum=np.nanmean(ESs[m], 0).round(2).tolist(),
+                                           event_spectrum_hfpeak=np.nanmean(EShs[m], 0).round(2).tolist(),
                                            band_std=np.nanmean(STDs[m], 0).round(2).tolist())
     ax[1].plot(np.nanmean(ESs[m], 0), label=f"true share {labs[k]}")
 for a, t in zip(ax, ["Real SA windows, by predicted share (quintiles)", "Simulated windows, by true share"]):

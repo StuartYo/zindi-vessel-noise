@@ -4,6 +4,19 @@
  "n_restart_excluded": 658,
  "active_rate_restart": 0.3373860182370821,
  "active_rate_other": 0.12899196971323193,
+ "check_0600_sites_4_5": {
+  "n_0600_0614": 209,
+  "active_0600_0614": 0.5645933014354066,
+  "n_0600_by_site": {
+   "5": 176,
+   "4": 33
+  },
+  "other_quarter_hours_active": {
+   "median": 0.019704433497536946,
+   "min": 0.004807692307692308,
+   "max": 0.0761904761904762
+  }
+ },
  "sites": {
   "1": {
    "name": "Richards Bay",

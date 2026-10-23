@@ -15,7 +15,8 @@ PUBLIC_RMSE = {  # file stem -> public share RMSE as displayed by Zindi
     "submission_p1_hfmod": 0.200086074, "submission_p2_lfexcess": 0.227833139, "submission_p3_excess": 0.219718069,
     "submission_v5a": 0.228504056, "submission_v6b": 0.27341324, "submission_v5b": 0.249336511,
     "submission_p4_mod100": 0.217691981, "submission_p5_mod251": 0.23218187, "submission_p6_mod1k": 0.21184967,
-    "submission_p7_mod6k3": 0.20400283, "submission_p8_hfexcess": 0.20901626}
+    "submission_p7_mod6k3": 0.20400283, "submission_p8_hfexcess": 0.20901626,
+    "submission_p9_received": 0.248703827, "submission_p10_lowband": 0.242596963}
 BENCH_C, BENCH_RMSE = 0.1, 0.2461   # organisers' constant benchmark (score 0.7539)
 mse1, mse3 = BENCH_RMSE ** 2, PUBLIC_RMSE["submission_v2p_const030"] ** 2
 Ey = (mse1 - mse3 + 0.3 ** 2 - 0.1 ** 2) / (2 * (0.3 - 0.1))   # from MSE(c) = E[y^2] - 2c E[y] + c^2

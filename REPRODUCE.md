@@ -38,3 +38,14 @@ Steps: `build_sa_cache.py` → `wav_to_bands.py` → `make_dataset.py 200000 202
 
 - Model size: `models/share_lgbm.txt` 5.4 MB, `models/score_lgbm.txt` 2.7 MB (LightGBM text format, 800 and 400 trees).
 - Training peak memory was not instrumented. The arrays held are about 0.5 GB (200k × 225 features plus 200k × 375 raw cells, float32).
+
+## Final candidates (checked 2026-11-24)
+A fresh `git clone` of commit `a3378e2`, the venv built from `requirements.lock` (`pip freeze` identical to the lock), and a new empty cache folder (`ZVN_CACHE`). The full chain was run from the raw downloads: `build_sa_cache.py` → `wav_to_bands.py` → `exp.py build/final/predict`.
+
+| Candidate | Simulated data | Expected submission SHA-256 | Model files |
+|---|---|---|---|
+| v5a | `exp.py build v3b` | `16c07077000cbde5bb25d4db75b22c55768a8f0b1c7a65cea9f85a6d2204c7a0` | byte-identical |
+| v5b | `exp.py build v2a` | `e9fe541a135fd10c06aecfb0b6066cd384d4114b37f66665814f263f496ab394` | byte-identical |
+| v9a | `exp.py build v9a` | `cfad820d633f3e8de12eacf6b5a5c4a95b07bf3769097c02d379cd677b2edb57` | byte-identical |
+
+All three submission files and all six model files matched. Total time for the chain on the laptop: 707 s (v5a done at 471 s, including the two cache steps).

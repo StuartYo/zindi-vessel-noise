@@ -34,7 +34,7 @@ for name in ["v5a", *HELD]:
     P[name] = np.clip(lgb.Booster(model_file=str(ROOT / "models" / name / "share_lgbm.txt")).predict(F[:, cols]), 0, 1)
     print(name, "mean", round(float(P[name].mean()), 4), "active", round(float((P[name] > 0.05).mean()), 4), flush=True)
 
-clu = pd.factorize(list(zip(M.site, M.t0.dt.floor("D"))))[0]; nclu = clu.max() + 1
+clu = M.groupby([M.site, M.t0.dt.floor("D")]).ngroup().to_numpy(); nclu = clu.max() + 1
 site_codes = np.array(sorted(M.site.unique())); site_ix = np.searchsorted(site_codes, M.site.to_numpy())
 cell = {"hour": site_ix * 24 + M.t0.dt.hour.to_numpy(), "month": site_ix * 12 + (M.t0.dt.month.to_numpy() - 1)}
 rng = np.random.default_rng(0)
@@ -48,10 +48,13 @@ def cell_frac(act, c, w, ncell):
     return num, den
 
 
-def corr_cells(a, b, c, ncell):
+def corr_cells(a, b, c, ncell, keep=None):
+    if keep is not None:                                # windows outside `keep` go to a dropped cell
+        c = np.where(keep, c, ncell)
     vals = []
     for w in W:
-        na, d = cell_frac(a, c, w, ncell); nb, _ = cell_frac(b, c, w, ncell)
+        na, d = cell_frac(a, c, w, ncell + 1); nb, _ = cell_frac(b, c, w, ncell + 1)
+        na, nb, d = na[:ncell], nb[:ncell], d[:ncell]
         ok = d >= 30
         vals.append(np.corrcoef(na[ok] / d[ok], nb[ok] / d[ok])[0, 1])
     return vals
@@ -88,6 +91,19 @@ for name, held in HELD.items():
              map_site_month_pearson=summary(corr_cells(A0, A1, cell["month"], len(site_codes) * 12)),
              site_rank_spearman=summary(site_rank),
              site_frac_active={int(s): [round(float(A0[site_ix == i].mean()), 4), round(float(A1[site_ix == i].mean()), 4)] for i, s in enumerate(site_codes)})
+    # sites never seen as background (every window held out): repeat the map metrics without them
+    unseen = [int(s) for i, s in enumerate(site_codes) if held[site_ix == i].all()]
+    r["unseen_sites"] = unseen
+    if unseen:
+        kp = ~np.isin(M.site.to_numpy(), unseen); seen_ix = [i for i, s in enumerate(site_codes) if int(s) not in unseen]
+        sr = []
+        for w in W:
+            na, d = cell_frac(A0, site_ix, w, len(site_codes)); nb, _ = cell_frac(A1, site_ix, w, len(site_codes))
+            sr.append(spearmanr((na / np.maximum(d, 1))[seen_ix], (nb / np.maximum(d, 1))[seen_ix]).statistic)
+        r["without_unseen_sites"] = dict(
+            map_site_hour_pearson=summary(corr_cells(A0, A1, cell["hour"], len(site_codes) * 24, kp)),
+            map_site_month_pearson=summary(corr_cells(A0, A1, cell["month"], len(site_codes) * 12, kp)),
+            site_rank_spearman=summary(sr) if len(seen_ix) > 2 else None)
     if held.any():
         bs = []
         for w in W:

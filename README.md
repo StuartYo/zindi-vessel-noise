@@ -18,14 +18,34 @@ Goal: predict `share_added_vessel` for each 15-minute × 25-band window in Test.
 5. **Models**: LightGBM cross-entropy regression for share, and a LightGBM binary classifier for score. Hyper-parameters are fixed (`src/params.py`) and were not tuned on any fold.
 
 ## Rules compliance
-- Model predictions: Test.csv only passes through fixed per-window transformations (`src/exp.py predict`).
-- Diagnostics (disclosed in the write-up, Section 1): Test.csv marginals and a few plotted test windows informed two simulator choices (edge-only missing minutes; fast high-frequency small craft). No numeric parameter was fitted to Test.csv statistics.
-- Leaderboard: only aggregate public scores were used (`src/report/lb_probes.py`). The rank-based probe files (`src/diag/feature_probes*.py`) rank all test windows, so they are diagnostics and are not selected for the private leaderboard.
+The full statement is the first section of the write-up (draft v3). In short:
+- Model predictions (v1–v9a): Test.csv only passes through fixed per-window transformations (`src/exp.py predict`).
+- Diagnostics: Test.csv marginals and a few plotted test windows informed two simulator choices, edge-only missing minutes and the fast small craft. The small craft were added after we had seen test windows and the leaderboard's over-prediction. No numeric parameter was fitted to Test.csv statistics.
+- Rank probes p1–p10 (`src/diag/feature_probes*.py`) rank all test windows. They are diagnostics, not part of the method, are used for aggregate correlations only (`src/report/lb_probes.py`), and are never selected for the private leaderboard.
+- v6b was chosen by distance to five leaderboard aggregates. It scored worse and was abandoned.
+- v9a (`bg_weight="volume"`) uses South African release data only. It was registered as a single variant before its test predictions were made.
 - No AutoML, no paid services, open-source packages only (`requirements.lock`).
 - External data: VTUAD-rebuilt v1.3.2, https://doi.org/10.5281/zenodo.23037895, CC BY 4.0. We used `vtuad_strict_wav_vessel.zip` (parts 01–03, restored SHA-256 `96564721…cf8ac6`) and `vtuad_strict_wav_background.zip` (SHA-256 `a64aefd2…41761`). Every WAV is verified against `strict_interval_wav_SHA256SUMS.txt` (`src/safe_extract.py`). Upstream: Ocean Networks Canada, Oceans 3.0.
 - South African data is not in this repo (challenge-only licence). Paths are set in `src/common.py`.
 
-## Results (Phase 1)
-See `reports/cv_sim_train.json` and the contest folder notes. Leave-one-site-out RMSE on simulated windows: model 0.100 (95% block-bootstrap CI 0.072–0.134), constant 0.216, received-energy baseline 0.216, calibrated excess-over-floor 0.205.
+## Results
+- Public leaderboard: report model v5a 0.7715 (constant baseline 0.7539). Private-leaderboard selection: v5a and v5b. Candidate v9a has not been uploaded.
+- Leave-one-site-out on simulated windows with hull-grouped clips (`src/report/eval_loso.py`): v5a RMSE 0.151 (95% CI 0.136–0.164), constant 0.216.
+- Real-data evidence without labels:
+  - map stability with held-out stations, recorders and periods (`src/report/holdout_map.py`);
+  - activity rhythms (`src/report/rhythm.py`);
+  - background adaptation check (`src/report/bg_adapt.py`);
+  - declared windows and sample sizes (`src/report/window_index.py`).
+- Phase 1 (v1): see `reports/cv_sim_train.json`.
+
+## Reproduce the final candidates
+```bash
+cd src
+PY=../venv/Scripts/python
+for pair in "v3b v5a" "v2a v5b" "v9a v9a"; do set -- $pair
+  $PY -I exp.py build $1 && $PY -I exp.py final $2 && $PY -I exp.py predict $2 submission_$2.csv
+done
+```
+Run `build_sa_cache.py` and `wav_to_bands.py` first (see `REPRODUCE.md`). The expected SHA-256 values are in `REPRODUCE.md`.
 
 Run: see `REPRODUCE.md`.

@@ -94,6 +94,28 @@ CONFIGS = {
                            big_tilt_lo=-12.0, big_tilt_hi=-4.0)),
 }
 
+# The v3b simulator prior (fast small craft), shared by the configs below.
+V3B_PRIOR = dict(small_mode="short_hf", p_small=0.5, small_tilt_lo=4.0, small_tilt_hi=12.0,
+                 small_min_lo=1.0, small_min_hi=4.0, small_fc_lo=200.0, small_fc_hi=800.0)
+_V5A = dict(edge_only=True, drop_abs=True, drop_bg_label=True, feat="hf", prior=V3B_PRIOR)
+CONFIGS.update({
+    # v9a (2026-11-24): v5a with backgrounds drawn in proportion to the South African
+    #  release's own recording volume (candidate windows per site) instead of one site in
+    #  ten. Only change vs v5a. Information used: the SA release only (bg_adapt.py compares
+    #  2.5 kHz stability of simulated no-addition windows with the real windows). Not
+    #  chosen with leaderboard scores, probe files or the constant-0.3 mean; the direction
+    #  (fewer false "addition" calls on naturally modulated backgrounds) was motivated by
+    #  the known over-prediction, which is disclosed in the write-up.
+    "v9a": dict(_V5A, data="v9a", bg_weight="volume"),
+    # Held-out stability of the real-data map (report section 4b). v5a in every respect
+    #  except that some South African backgrounds are removed from the simulator, so the
+    #  model never sees them. ho_seed changes only the random seed (noise floor).
+    "ho_seed": dict(_V5A, data="ho_seed", seed=SEED + 1),
+    "ho_site1": dict(_V5A, data="ho_site1", bg_exclude=dict(sites=[1])),
+    "ho_rec7005": dict(_V5A, data="ho_rec7005", bg_exclude=dict(recorders=["7005_Richards_Bay_7005.1.24000"])),
+    "ho_2023": dict(_V5A, data="ho_2023", bg_exclude=dict(t_from="2023-01-01")),
+})
+
 
 def cfg_of(name):
     return CONFIGS[name]
@@ -134,8 +156,9 @@ def vessel_bank(cfg):
 
 def build(name, n=200000):
     cfg = cfg_of(name); t0 = time.time()
-    bg = BackgroundBank(sites=cfg.get("bg_sites"), edge_only=cfg["edge_only"], max_range_db=cfg.get("max_range_db")); vb = vessel_bank(cfg)
-    rng = np.random.default_rng(SEED)
+    bg = BackgroundBank(sites=cfg.get("bg_sites"), edge_only=cfg["edge_only"], max_range_db=cfg.get("max_range_db"),
+                        weight=cfg.get("bg_weight", "equal"), exclude=cfg.get("bg_exclude")); vb = vessel_bank(cfg)
+    rng = np.random.default_rng(cfg.get("seed", SEED))
     parts = []
     for i in range(0, n, 20000):
         X, y, site, clip, lr = simulate(min(20000, n - i), rng, bg, vb, prior=cfg["prior"])

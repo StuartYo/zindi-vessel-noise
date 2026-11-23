@@ -17,10 +17,23 @@ MAX_MISSING = 3
 
 
 class BackgroundBank:
-    def __init__(self, sites=None, max_missing=MAX_MISSING, edge_only=False, max_range_db=None):
+    def __init__(self, sites=None, max_missing=MAX_MISSING, edge_only=False, max_range_db=None,
+                 weight="equal", exclude=None):
+        """weight: 'equal' = each site equally likely (v1-v8 default); 'volume' = sites in
+        proportion to their number of candidate windows, i.e. the release's own recording
+        volume (v9a). exclude: dict(sites=[..], recorders=[..], t_from='YYYY-MM-DD')
+        - rows matching ANY given rule are removed before windows are
+        cut (held-out stations / recorders / periods, report section 4b)."""
         df = pd.read_parquet(CACHE / "sa25.parquet")
         if sites is not None:
             df = df[df.site_id.isin(sites)]
+        if exclude:
+            drop = np.zeros(len(df), bool)
+            if exclude.get("sites"): drop |= df.site_id.isin(exclude["sites"]).to_numpy()
+            if exclude.get("recorders"): drop |= df.recorder.isin(exclude["recorders"]).to_numpy()
+            if exclude.get("t_from"): drop |= (df.t >= pd.Timestamp(exclude["t_from"])).to_numpy()
+            df = df[~drop]
+        self.weight = weight
         self.groups = []  # (site_id, recorder, X (n,25), slot (n,), starts, end_idx)
         for (sid, rec), d in df.groupby(["site_id", "recorder"], sort=True):
             d = d.sort_values("t")
@@ -62,7 +75,11 @@ class BackgroundBank:
 
     def sample(self, n, rng, sites=None):
         sites = self.sites if sites is None else [s for s in self.sites if s in sites]
-        site_pick = rng.choice(sites, size=n)
+        if self.weight == "volume":
+            vol = np.array([sum(len(g[4]) for g in self.groups if g[0] == s) for s in sites], float)
+            site_pick = rng.choice(sites, size=n, p=vol / vol.sum())
+        else:
+            site_pick = rng.choice(sites, size=n)
         out = np.full((n, N_MIN, 25), np.nan, np.float32)
         for s in sites:
             idx = np.where(site_pick == s)[0]

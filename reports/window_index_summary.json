@@ -1,0 +1,270 @@
+{
+ "real_windows": {
+  "total": 103145,
+  "restart_excluded": 658,
+  "used_in_map": 102487,
+  "held_out": {
+   "ho_site1": 66391,
+   "ho_rec7005": 23171,
+   "ho_2023": 42625
+  },
+  "per_recorder": [
+   {
+    "site": 1,
+    "recorder": "201383949_Richards_Bay_201383949.1.24000",
+    "windows": 32804,
+    "restart_excluded": 161,
+    "used_in_map": 32643,
+    "days": 374,
+    "first": "2017-05-09 00:00:02",
+    "last": "2019-10-05 15:47:00"
+   },
+   {
+    "site": 1,
+    "recorder": "5708_Richards_Bay_5708.1.24000",
+    "windows": 10630,
+    "restart_excluded": 53,
+    "used_in_map": 10577,
+    "days": 123,
+    "first": "2020-10-02 00:00:00",
+    "last": "2021-11-28 01:22:00"
+   },
+   {
+    "site": 1,
+    "recorder": "7005_Richards_Bay_7005.1.24000",
+    "windows": 23197,
+    "restart_excluded": 26,
+    "used_in_map": 23171,
+    "days": 251,
+    "first": "2022-10-04 00:00:00",
+    "last": "2024-05-25 23:44:00"
+   },
+   {
+    "site": 2,
+    "recorder": "8230_ST600_8230.1.48000",
+    "windows": 2976,
+    "restart_excluded": 2,
+    "used_in_map": 2974,
+    "days": 31,
+    "first": "2025-10-28 00:00:00",
+    "last": "2025-12-06 23:45:00"
+   },
+   {
+    "site": 3,
+    "recorder": "8210_ST600_8210.1.48000",
+    "windows": 456,
+    "restart_excluded": 0,
+    "used_in_map": 456,
+    "days": 19,
+    "first": "2024-03-05 00:00:00",
+    "last": "2024-03-23 23:00:00"
+   },
+   {
+    "site": 4,
+    "recorder": "URN.BirdIsland.2022_6509.1.24000",
+    "windows": 3095,
+    "restart_excluded": 34,
+    "used_in_map": 3061,
+    "days": 65,
+    "first": "2022-03-21 06:00:00",
+    "last": "2022-09-06 05:45:00"
+   },
+   {
+    "site": 4,
+    "recorder": "URN_8321_8321.1.12000",
+    "windows": 72,
+    "restart_excluded": 1,
+    "used_in_map": 71,
+    "days": 1,
+    "first": "2024-06-29 06:00:00",
+    "last": "2024-06-29 23:45:00"
+   },
+   {
+    "site": 5,
+    "recorder": "URN.BirdIsland.2022_6509.1.24000",
+    "windows": 3008,
+    "restart_excluded": 40,
+    "used_in_map": 2968,
+    "days": 62,
+    "first": "2023-05-03 06:00:00",
+    "last": "2024-07-28 19:45:00"
+   },
+   {
+    "site": 5,
+    "recorder": "URN.StCroix.2022_6509.1.24000",
+    "windows": 4671,
+    "restart_excluded": 59,
+    "used_in_map": 4612,
+    "days": 97,
+    "first": "2022-04-05 00:00:00",
+    "last": "2024-09-13 05:45:00"
+   },
+   {
+    "site": 5,
+    "recorder": "URN_8321_8321.1.12000",
+    "windows": 9025,
+    "restart_excluded": 79,
+    "used_in_map": 8946,
+    "days": 132,
+    "first": "2024-04-19 08:00:00",
+    "last": "2025-09-20 00:30:00"
+   },
+   {
+    "site": 6,
+    "recorder": "8230_ST600_8230.1.48000",
+    "windows": 317,
+    "restart_excluded": 20,
+    "used_in_map": 297,
+    "days": 14,
+    "first": "2024-03-05 00:00:00",
+    "last": "2024-04-05 23:00:00"
+   },
+   {
+    "site": 7,
+    "recorder": "SM2M_Cape_StFrancis_SM2M.1.48000",
+    "windows": 3372,
+    "restart_excluded": 8,
+    "used_in_map": 3364,
+    "days": 142,
+    "first": "2015-04-21 00:00:00",
+    "last": "2016-02-04 20:00:00"
+   },
+   {
+    "site": 9,
+    "recorder": "ST300_5344_ST5344.1.96000",
+    "windows": 300,
+    "restart_excluded": 1,
+    "used_in_map": 299,
+    "days": 4,
+    "first": "2021-09-09 09:26:00",
+    "last": "2021-09-28 12:30:00"
+   },
+   {
+    "site": 10,
+    "recorder": "ST300_201650217_ST201650217.1.96000",
+    "windows": 244,
+    "restart_excluded": 3,
+    "used_in_map": 241,
+    "days": 3,
+    "first": "2018-10-11 10:00:02",
+    "last": "2018-10-13 23:45:00"
+   },
+   {
+    "site": 13,
+    "recorder": "ST300_5344_ST5344.1.96000",
+    "windows": 4062,
+    "restart_excluded": 131,
+    "used_in_map": 3931,
+    "days": 49,
+    "first": "2022-03-22 00:00:00",
+    "last": "2022-05-28 23:45:00"
+   },
+   {
+    "site": 13,
+    "recorder": "ST500_5350_ST500_5350.1.48000",
+    "windows": 4916,
+    "restart_excluded": 40,
+    "used_in_map": 4876,
+    "days": 54,
+    "first": "2023-03-07 00:00:00",
+    "last": "2023-05-29 04:15:00"
+   }
+  ],
+  "id_format": "<site>|<recorder>|<t0 export clock>"
+ },
+ "simulated": {
+  "train_sets": {
+   "v3b (v5a data)": {
+    "n": 200000,
+    "seed": 20261018
+   },
+   "v2a (v5b data)": {
+    "n": 200000,
+    "seed": 20261018
+   },
+   "v9a": {
+    "n": 200000,
+    "seed": 20261018
+   },
+   "ho_*": {
+    "n": 200000,
+    "seed": 20261018,
+    "note": "ho_seed uses seed+1"
+   }
+  },
+  "window_id_format": "<config>:<row index>; rows are reproducible from (config, seed)",
+  "loso_folds": [
+   {
+    "fold": 0,
+    "val_site": 1,
+    "val_hull_group": 0,
+    "n_train": 147092,
+    "n_val": 3611
+   },
+   {
+    "fold": 1,
+    "val_site": 2,
+    "val_hull_group": 1,
+    "n_train": 140715,
+    "n_val": 4404
+   },
+   {
+    "fold": 2,
+    "val_site": 3,
+    "val_hull_group": 2,
+    "n_train": 149642,
+    "n_val": 3324
+   },
+   {
+    "fold": 3,
+    "val_site": 4,
+    "val_hull_group": 3,
+    "n_train": 137258,
+    "n_val": 4798
+   },
+   {
+    "fold": 4,
+    "val_site": 5,
+    "val_hull_group": 4,
+    "n_train": 145461,
+    "n_val": 3857
+   },
+   {
+    "fold": 5,
+    "val_site": 6,
+    "val_hull_group": 0,
+    "n_train": 147242,
+    "n_val": 3614
+   },
+   {
+    "fold": 6,
+    "val_site": 7,
+    "val_hull_group": 1,
+    "n_train": 140315,
+    "n_val": 4437
+   },
+   {
+    "fold": 7,
+    "val_site": 9,
+    "val_hull_group": 2,
+    "n_train": 149658,
+    "n_val": 3355
+   },
+   {
+    "fold": 8,
+    "val_site": 10,
+    "val_hull_group": 3,
+    "n_train": 137152,
+    "n_val": 4639
+   },
+   {
+    "fold": 9,
+    "val_site": 13,
+    "val_hull_group": 4,
+    "n_train": 145421,
+    "n_val": 3917
+   }
+  ],
+  "loso_n_val_total": 39956
+ }
+}

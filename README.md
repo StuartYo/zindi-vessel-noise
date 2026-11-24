@@ -17,8 +17,18 @@ Goal: predict `share_added_vessel` for each 15-minute × 25-band window in Test.
 4. **Features** (`src/features.py`): 225 fixed per-window statistics: per-band level, spread, IQR and std over minutes; sorted minute totals; "excess over floor" energy estimators; low/high band co-modulation; spectral slope dynamics; rank-1 share; missing-minute counts.
 5. **Models**: LightGBM cross-entropy regression for share, and a LightGBM binary classifier for score. Hyper-parameters are fixed (`src/params.py`) and were not tuned on any fold.
 
-## Rules compliance
-The full statement is the first section of the write-up (draft v3). In short:
+## Report model: `c1a` (clean)
+The write-up's report model is `c1a`. It was chosen by a rule written and committed before any result (`reports/clean_prereg.md`): four candidates (with or without synthetic small craft, all bands or bands >= 398 Hz), cross-simulator validation with one site and one hull group held out per fold, lowest worst-case RMSE wins, ties go to fewer assumptions (`src/report/cv_cross.py`, result `reports/cv_cross_clean.json`). It uses nothing from Test.csv except fixed per-window inference and nothing from the leaderboard, following the organisers' rulings in discussions #35368 and #36407.
+
+```bash
+cd src && ../.venv/Scripts/python -I exp.py build c1a && ../.venv/Scripts/python -I exp.py build c1b
+../.venv/Scripts/python -I report/cv_cross.py        # selection
+cd .. && bash run_clean.sh c1a                        # model, map, held-out stability, rhythms, evidence, SHAP, baselines, ablations
+.venv/Scripts/python -I src/report/site_map.py c1a    # Figure 1
+```
+
+## Earlier models (v1-v9a) and rules compliance
+The models below were our leaderboard entries. They are kept for comparison only (write-up Appendix A). In short:
 - Model predictions (v1–v9a): Test.csv only passes through fixed per-window transformations (`src/exp.py predict`).
 - Diagnostics: Test.csv marginals and a few plotted test windows informed two simulator choices, edge-only missing minutes and the fast small craft. The small craft were added after we had seen test windows and the leaderboard's over-prediction. No numeric parameter was fitted to Test.csv statistics.
 - Rank probes p1–p10 (`src/diag/feature_probes*.py`) rank all test windows. They are diagnostics, not part of the method, are used for aggregate correlations only (`src/report/lb_probes.py`), and are never selected for the private leaderboard.

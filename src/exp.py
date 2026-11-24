@@ -127,6 +127,14 @@ CONFIGS.update({
     "c1b": dict(_C1, prior=V3B_PRIOR),
     "c1b_hf": dict(_C1, prior=V3B_PRIOR, data="c1b", feat="hf"),
 })
+# Held-out map stability for a clean model (same four hold-outs as ho_* for v5a).
+for _c in ["c1a", "c1a_hf", "c1b", "c1b_hf"]:
+    _base = {k: v for k, v in CONFIGS[_c].items() if k != "data"}
+    for _h, _extra in [("seed", dict(seed=SEED + 1)), ("site1", dict(bg_exclude=dict(sites=[1]))),
+                       ("rec7005", dict(bg_exclude=dict(recorders=["7005_Richards_Bay_7005.1.24000"]))),
+                       ("2023", dict(bg_exclude=dict(t_from="2023-01-01")))]:
+        _n = f"{_c}_ho_{_h}"
+        CONFIGS[_n] = dict(_base, data=_n, **_extra)
 
 
 def cfg_of(name):

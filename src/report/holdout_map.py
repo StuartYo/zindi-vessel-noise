@@ -13,7 +13,8 @@ windows; restart windows removed as in the map). Comparisons with v5a:
 ho_seed changes only the simulation seed: it is the noise floor for all of the above.
 95% CIs: bootstrap over (site, calendar day) clusters, 300 draws.
 Output: reports/report_holdout_map.json
-Usage: python -I src/report/holdout_map.py"""
+Usage: python -I src/report/holdout_map.py [BASE]   (BASE default v5a; held-out models are
+ho_* for v5a and BASE_ho_* otherwise; output report_holdout_map[_BASE].json)"""
 import json, numpy as np, pandas as pd, lightgbm as lgb
 from scipy.stats import spearmanr
 from common import CACHE
@@ -25,11 +26,13 @@ M = pd.read_parquet(CACHE / "sa_windows_v5a.parquet"); X = np.load(CACHE / "sa_w
 keep = ~restart_flags(M); M = M[keep].reset_index(drop=True); X = X[keep]
 M["t0"] = pd.to_datetime(M.t0)
 F, names = features(X)
-HELD = {"ho_seed": np.zeros(len(M), bool), "ho_site1": (M.site == 1).to_numpy(),
-        "ho_rec7005": (M.recorder == "7005_Richards_Bay_7005.1.24000").to_numpy(),
-        "ho_2023": (M.t0 >= pd.Timestamp("2023-01-01")).to_numpy()}
+BASE = sys.argv[1] if len(sys.argv) > 1 else "v5a"
+PRE = "ho_" if BASE == "v5a" else f"{BASE}_ho_"
+HELD = {PRE + "seed": np.zeros(len(M), bool), PRE + "site1": (M.site == 1).to_numpy(),
+        PRE + "rec7005": (M.recorder == "7005_Richards_Bay_7005.1.24000").to_numpy(),
+        PRE + "2023": (M.t0 >= pd.Timestamp("2023-01-01")).to_numpy()}
 P = {}
-for name in ["v5a", *HELD]:
+for name in [BASE, *HELD]:
     cfg = cfg_of(name); cols = [j for j, k in enumerate(names) if keep_feature(cfg, k)]
     P[name] = np.clip(lgb.Booster(model_file=str(ROOT / "models" / name / "share_lgbm.txt")).predict(F[:, cols]), 0, 1)
     print(name, "mean", round(float(P[name].mean()), 4), "active", round(float((P[name] > 0.05).mean()), 4), flush=True)
@@ -77,7 +80,7 @@ def spearman_boot(a, b, mask, B=100):
 
 
 out = {"n_windows": int(len(M)), "n_clusters_site_day": int(nclu), "models": {}}
-A0 = (P["v5a"] > 0.05).astype(float)
+A0 = (P[BASE] > 0.05).astype(float)
 for name, held in HELD.items():
     A1 = (P[name] > 0.05).astype(float)
     site_rank = []
@@ -85,8 +88,8 @@ for name, held in HELD.items():
         na, d = cell_frac(A0, site_ix, w, len(site_codes)); nb, _ = cell_frac(A1, site_ix, w, len(site_codes))
         site_rank.append(spearmanr(na / np.maximum(d, 1), nb / np.maximum(d, 1)).statistic)
     r = dict(held_out_windows=int(held.sum()),
-             spearman_window_all=spearman_boot(P["v5a"], P[name], np.ones(len(M), bool)),
-             spearman_window_held=spearman_boot(P["v5a"], P[name], held),
+             spearman_window_all=spearman_boot(P[BASE], P[name], np.ones(len(M), bool)),
+             spearman_window_held=spearman_boot(P[BASE], P[name], held),
              map_site_hour_pearson=summary(corr_cells(A0, A1, cell["hour"], len(site_codes) * 24)),
              map_site_month_pearson=summary(corr_cells(A0, A1, cell["month"], len(site_codes) * 12)),
              site_rank_spearman=summary(site_rank),
@@ -116,4 +119,4 @@ for name, held in HELD.items():
         r["top_site_under_ho"] = int(top)
     out["models"][name] = r
     print(name, json.dumps({k: v for k, v in r.items() if k != "site_frac_active"}), flush=True)
-(ROOT / "reports" / "report_holdout_map.json").write_text(json.dumps(out, indent=1))
+(ROOT / "reports" / ("report_holdout_map.json" if BASE == "v5a" else f"report_holdout_map_{BASE}.json")).write_text(json.dumps(out, indent=1))

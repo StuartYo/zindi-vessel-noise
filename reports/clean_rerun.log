@@ -653,7 +653,7 @@ saved (200000, 225) share mean 0.14341118136686132 time 93.6532735824585
   ]
  ]
 }
-wrote E:\Temp\claude\C--Users-StuartYo-Desktop----\835bda36-1a0d-46b2-90ea-61b8c0ab8a36\scratchpad\clean_submission.csv rows=1500 time=0.3s peak_py_mem=27MiB
+wrote <scratch>/clean_submission.csv rows=1500 time=0.3s peak_py_mem=27MiB
        share_added_vessel  score_added_vessel
 count         1500.000000         1500.000000
 mean             0.328886            0.956603

@@ -39,8 +39,9 @@ The models below were our leaderboard entries. They are kept for comparison only
 - South African data is not in this repo (challenge-only licence). Paths are set in `src/common.py`.
 
 ## Results
-- Public leaderboard: report model v5a 0.7715 (constant baseline 0.7539). Private-leaderboard selection: v5a and v5b. Candidate v9a has not been uploaded.
-- Leave-one-site-out on simulated windows with hull-grouped clips (`src/report/eval_loso.py`): v5a RMSE 0.151 (95% CI 0.136–0.164), constant 0.216.
+- Report model c1a, leave-one-site-out on simulated windows with hull-grouped clips (`src/report/eval_loso.py`, `reports/report_loso_c1a.json`): RMSE 0.095 (95% CI 0.069–0.128); 2.5 kHz modulation baseline 0.169, received energy 0.216, constant 0.217.
+- c1a was not uploaded to the leaderboard. Its test predictions (`reports/sub_c1a.csv`, not in the repo) are only used for a correlation check with v1.
+- Earlier leaderboard entries: v5a public 0.7715 (constant baseline 0.7539); private-leaderboard selection v5a and v5b. v5a LOSO RMSE 0.151 (95% CI 0.136–0.164).
 - Real-data evidence without labels:
   - map stability with held-out stations, recorders and periods (`src/report/holdout_map.py`);
   - activity rhythms (`src/report/rhythm.py`);

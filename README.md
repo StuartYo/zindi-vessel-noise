@@ -60,3 +60,6 @@ done
 Run `build_sa_cache.py` and `wav_to_bands.py` first (see `REPRODUCE.md`). The expected SHA-256 values are in `REPRODUCE.md`.
 
 Run: see `REPRODUCE.md`.
+
+## Licence
+Code: MIT (`LICENSE`). The licence covers the code only. The challenge data (South African measurements, Test.csv) is not included and stays under the challenge licence; VTUAD-rebuilt is CC BY 4.0.

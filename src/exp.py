@@ -116,6 +116,18 @@ CONFIGS.update({
     "ho_2023": dict(_V5A, data="ho_2023", bg_exclude=dict(t_from="2023-01-01")),
 })
 
+# Clean models (2026-11-24, reports/clean_prereg.md). Every option comes from the
+# organisers' documentation, the release, physics or our own simulated validation;
+# nothing from Test.csv or the leaderboard. Missing minutes as in the release (no edge_only),
+# v1 prior, equal site weights.
+_C1 = dict(edge_only=False, drop_abs=True, drop_bg_label=True, prior={})
+CONFIGS.update({
+    "c1a": dict(_C1),
+    "c1a_hf": dict(_C1, data="c1a", feat="hf"),
+    "c1b": dict(_C1, prior=V3B_PRIOR),
+    "c1b_hf": dict(_C1, prior=V3B_PRIOR, data="c1b", feat="hf"),
+})
+
 
 def cfg_of(name):
     return CONFIGS[name]
